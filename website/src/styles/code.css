@@ -124,7 +124,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
-  width: min(100%, 420px);
+  width: min(100%, 480px);
   padding: 8px;
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -157,11 +157,15 @@
 
 .install-line code {
   min-width: 0;
-  padding: 0;
-  overflow-x: auto;
+  padding: 8px 0;
   background: none;
   font-size: 13px;
-  white-space: pre;
+  /* The command wraps at its spaces, so a narrow tile never hides a package name. */
+  white-space: pre-wrap;
+}
+
+.install-word {
+  white-space: nowrap;
 }
 
 .install .code-copy {

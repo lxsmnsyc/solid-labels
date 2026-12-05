@@ -58,9 +58,15 @@ export function renderInstall(args: string): string {
     picker +=
       `<button type="button" class="pill" data-pm-option="${manager}" ` +
       `aria-pressed="${manager === 'npm'}">${manager}</button>`;
+    // Each word is one unbreakable span, so a narrow tile wraps the command at
+    // its spaces and never inside a package name.
+    let words = '';
+    for (const word of command.split(' ')) {
+      words += `${words === '' ? '' : ' '}<span class="install-word">${word}</span>`;
+    }
     commands +=
       `<div class="install-line" data-pm-command="${manager}"><code>` +
-      `<span class="install-prompt" aria-hidden="true">$ </span>${command}</code>` +
+      `<span class="install-prompt" aria-hidden="true">$ </span>${words}</code>` +
       `<button type="button" class="code-copy" data-copy data-copy-text="${command}" ` +
       `aria-label="Copy">${getCopyMarkup()}</button></div>`;
   }
