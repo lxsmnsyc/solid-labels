@@ -61,10 +61,13 @@ async function connect(): Promise<Worker> {
 function showProblem(pair: LivePair, message: string | undefined): void {
   if (pair.problem !== null) {
     pair.problem.hidden = message === undefined;
-    pair.problem.textContent = message ?? '';
+    const text = pair.problem.querySelector('span');
+    if (text !== null) {
+      text.textContent = message ?? '';
+    }
   }
   for (const output of pair.outputs) {
-    output.code.closest('.code')?.toggleAttribute('data-stale', message !== undefined);
+    output.code.closest('.code-block')?.toggleAttribute('data-stale', message !== undefined);
   }
 }
 
@@ -120,12 +123,12 @@ function restore(pair: LivePair): void {
 
 function setup(figure: HTMLElement): void {
   const input = figure.querySelector<HTMLTextAreaElement>('[data-live-input]');
-  const highlighted = figure.querySelector<HTMLElement>('.live pre code');
+  const highlighted = figure.querySelector<HTMLElement>('.code-block.live pre code');
   if (input === null || highlighted === null) {
     return;
   }
   const outputs: LivePair['outputs'] = [];
-  for (const code of figure.querySelectorAll<HTMLElement>('.pane-out .code code')) {
+  for (const code of figure.querySelectorAll<HTMLElement>('.pane-out .code-block code')) {
     const dev = code.closest('.out-dev') !== null;
     outputs.push({ code, dev, original: code.innerHTML });
   }

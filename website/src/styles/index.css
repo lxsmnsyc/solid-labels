@@ -1,8 +1,7 @@
-@import './fonts.css';
+@import './tokens.css';
 @import './base.css';
-@import './layout.css';
 @import './code.css';
-@import './home.css';
+@import './shell.css';
 @import './docs.css';
+@import './home.css';
 @import './repl.css';
-@import './search.css';

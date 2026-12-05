@@ -1,189 +1,284 @@
-.t-comment {
-  color: var(--comment);
-  font-style: italic;
-}
+/* CodeBlock: a well, with the language and Copy in the top band */
 
-.t-string {
-  color: var(--string);
-}
-
-.t-number {
-  color: var(--number);
-}
-
-.t-kw {
-  color: var(--ink-soft);
-}
-
-.t-tag {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* What you write: compile-time. */
-.t-ctf {
-  color: var(--ctf);
-  font-weight: 700;
-}
-
-/* What the compiler emits: Solid. */
-.t-gen {
-  color: var(--gen);
-  font-weight: 600;
-}
-
-.code {
+.code-block {
   position: relative;
   min-width: 0;
-  background: var(--bg-raised);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
-.code pre {
+.code-block pre {
   margin: 0;
-  padding: 1rem 1.15rem;
+  padding: 44px 28px 24px;
   overflow-x: auto;
-  font-size: 0.86rem;
-  line-height: 1.7;
+  font-size: 12.8px;
+  line-height: 1.75;
   tab-size: 2;
-  border-radius: var(--radius);
 }
 
-.code code {
+.code-block code {
   font-family: inherit;
 }
 
-.copy {
+.code-lang {
   position: absolute;
+  top: 13px;
+  right: 52px;
+  color: var(--muted);
+  font: 400 12px var(--font-mono);
+}
+
+.code-copy {
+  position: absolute;
+  top: 6px;
+  right: 8px;
   z-index: 2;
-  top: 0.4rem;
-  right: 0.4rem;
   display: grid;
   place-items: center;
-  /* 32px visible, and the pseudo-element below makes the hit area 44px. */
-  width: 2rem;
-  height: 2rem;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: var(--bg-raised);
-  color: var(--ink-soft);
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--on-ink);
   cursor: pointer;
   transition:
-    color 0.15s ease-out,
-    background-color 0.15s ease-out,
-    transform 0.15s ease-out;
+    transform var(--duration-fast) var(--ease),
+    background-color var(--duration-fast),
+    color var(--duration-fast);
 }
 
-.copy::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
+.code-copy .icon {
+  width: 16px;
+  height: 16px;
 }
 
-.copy:hover {
+.code-copy:hover {
+  transform: translateY(-1px);
+}
+
+.code-copy:active {
+  transform: scale(0.9);
+}
+
+.code-copy[data-state='done'] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.code-copy[data-state='failed'] {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+@media (pointer: coarse) {
+  .code-copy::after {
+    content: '';
+    position: absolute;
+    inset: -11px -6px;
+  }
+}
+
+/* Syntax: the tok classes map onto the syn tokens. What you write (compile-time functions) is
+   bold; what the compiler generates is bold in the type color. */
+
+.tok-k {
+  color: var(--syn-keyword);
+}
+
+.tok-s {
+  color: var(--syn-string);
+}
+
+.tok-n {
+  color: var(--syn-number);
+}
+
+.tok-f {
+  color: var(--syn-function);
+}
+
+.tok-t {
+  color: var(--syn-tag);
+}
+
+.tok-y {
+  color: var(--syn-type);
+}
+
+.tok-c {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.tok-ctf,
+.tok-gen {
+  font-weight: 700;
+}
+
+/* InstallCommand: package manager tabs, one command, one copy button. The root element's data-pm
+   attribute picks the command, so every install block follows one pick. */
+
+.install {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: min(100%, 420px);
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.install .pills {
+  padding: 0;
+  background: none;
+}
+
+.install .pill {
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.install .pill:is([aria-pressed='true']) {
+  color: var(--on-ink);
+}
+
+.install-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+}
+
+.install-line code {
+  min-width: 0;
+  padding: 0;
+  overflow-x: auto;
+  background: none;
+  font-size: 13px;
+  white-space: pre;
+}
+
+.install .code-copy {
+  position: static;
+  flex: none;
+}
+
+.install-prompt {
+  color: var(--muted);
+  user-select: none;
+}
+
+/* On an ink tile the well is an on-ink wash and the picked pill is on-ink. */
+:is(.hero, .cta) .install {
+  background: color-mix(in srgb, var(--on-ink) 14%, transparent);
+}
+
+:is(.hero, .cta) .install .pill {
+  color: var(--on-ink-muted);
+}
+
+:is(.hero, .cta) .install .pill:hover {
+  background: none;
+  color: var(--on-ink);
+}
+
+:is(.hero, .cta) .install .pill[aria-pressed='true'] {
   color: var(--ink);
-  background: var(--bg-sunk);
 }
 
-.copy:active {
-  transform: scale(0.92);
+:is(.hero, .cta) .install .seg-thumb,
+:is(.hero, .cta) .install .pills:not(:has(> .seg-thumb)) .pill[aria-pressed='true'] {
+  background: var(--on-ink);
 }
 
-.copy svg {
-  grid-area: 1 / 1;
-  width: 1rem;
-  height: 1rem;
-  transition:
-    opacity 0.15s ease-out,
-    transform 0.2s ease-out;
+:is(.hero, .cta) .install .code-copy {
+  background: var(--on-ink);
+  color: var(--ink);
 }
 
-.copy .icon-done {
-  opacity: 0;
-  transform: scale(0.6);
+:is(.hero, .cta) .install .code-copy:is([data-state='done'], :hover) {
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
-.copy[data-done] {
-  color: var(--string);
+:root:not([data-pm]) [data-pm-command]:not([data-pm-command='npm']),
+:root[data-pm='npm'] [data-pm-command]:not([data-pm-command='npm']),
+:root[data-pm='pnpm'] [data-pm-command]:not([data-pm-command='pnpm']),
+:root[data-pm='yarn'] [data-pm-command]:not([data-pm-command='yarn']),
+:root[data-pm='bun'] [data-pm-command]:not([data-pm-command='bun']) {
+  display: none;
 }
 
-.copy[data-done] .icon-copy {
-  opacity: 0;
-  transform: scale(0.6);
+/* Without scripts the picker hides and npm shows alone. */
+html:not(.js) .install .pills {
+  display: none;
 }
 
-.copy[data-done] .icon-done {
-  opacity: 1;
-  transform: none;
-}
+/* Pair: what you write next to what Solid receives. The output is what changed, so it takes the
+   accent tint. Both panes have a head row of one height, so the code starts on one line. */
 
-/* Keep the first line of code clear of the copy button. */
-.code pre {
-  padding-right: 3rem;
-}
-
-/*
- * A pair shows what you write next to what Solid receives. Each pane has a
- * head row of the same height, so the two code blocks start on one line.
- */
 .pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem 1.5rem;
-  margin: 1.75rem 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 24px 0;
 }
 
 .pane {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
-.pane > .code {
-  flex: 1;
+.pane-out {
+  background: var(--accent-tint);
 }
 
 .pane-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2rem;
-  margin-bottom: 0.5rem;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 52px 0 20px;
 }
 
 .pane-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font: 600 0.75rem var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  font-weight: 700;
 }
 
-/* A dot in the side's color: vermilion for source, cobalt for output. */
-.pane-label::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--ctf);
+.pane .code-block {
+  flex: 1;
+  background: none;
 }
 
-.pane-out .pane-label::before {
-  background: var(--gen);
+.pane .code-block pre {
+  padding-top: 8px;
+}
+
+/* The copy button sits in the head row, whose height is 52px. */
+.pane .code-copy {
+  top: -38px;
+}
+
+.pane .code-lang {
+  display: none;
 }
 
 .builds {
-  position: relative;
   display: inline-flex;
-  gap: 0.15rem;
-  padding: 0.15rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  font: 600 0.75rem var(--font-mono);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
 }
 
 .builds input {
@@ -195,27 +290,27 @@
 .builds label {
   display: inline-grid;
   place-items: center;
-  min-height: 1.6rem;
-  padding: 0 0.8rem;
-  border-radius: 999px;
-  color: var(--ink-soft);
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  font: 500 13px var(--font-sans);
   cursor: pointer;
   transition:
-    color 0.15s ease-out,
-    background-color 0.15s ease-out;
+    background-color var(--duration-fast),
+    color var(--duration-fast);
 }
 
 .builds label:hover {
-  color: var(--ink);
+  background: var(--surface-strong);
 }
 
 .builds input:checked + label {
-  background: var(--gen);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 .builds input:focus-visible + label {
-  outline: 2px solid var(--ctf);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -224,175 +319,49 @@
   display: none;
 }
 
-@media (max-width: 760px) {
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+/* An editable source: the textarea lies over the highlighted code with the same metrics, and its
+   own text is transparent, so the colors and the caret show together. */
 
-/* A shadow on the edge of a code block marks content that scrolls out of view. */
-.code pre,
-.panel pre {
-  background:
-    linear-gradient(to right, var(--bg-raised) 30%, transparent) left / 2rem 100% local no-repeat,
-    linear-gradient(to left, var(--bg-raised) 30%, transparent) right / 2rem 100% local no-repeat,
-    linear-gradient(var(--bg-raised) 30%, transparent) top / 100% 2rem local no-repeat,
-    linear-gradient(transparent, var(--bg-raised) 70%) bottom / 100% 2rem local no-repeat,
-    radial-gradient(farthest-side at 0 50%, var(--edge), transparent) left / 0.7rem 100% scroll
-      no-repeat,
-    radial-gradient(farthest-side at 100% 50%, var(--edge), transparent) right / 0.7rem 100% scroll
-      no-repeat,
-    radial-gradient(farthest-side at 50% 0, var(--edge), transparent) top / 100% 0.7rem scroll
-      no-repeat,
-    radial-gradient(farthest-side at 50% 100%, var(--edge), transparent) bottom / 100% 0.7rem scroll
-      no-repeat;
-}
-
-/*
- * An install command with a package manager picker above it. The root
- * element's data-pm attribute picks the command, so every install command on
- * the page follows one choice.
- */
-.install-slot {
-  display: contents;
-}
-
-.install-group {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.prose .install-group {
-  display: flex;
-  max-width: 52rem;
-  margin: 1.25rem 0;
-}
-
-.pm-picker {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.pm-option {
-  display: inline-grid;
-  place-items: center;
-  min-height: 1.75rem;
-  padding: 0 0.6rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink-soft);
-  font: 600 0.78rem var(--font-mono);
-  cursor: pointer;
-  transition:
-    color 0.15s ease-out,
-    background-color 0.15s ease-out,
-    transform 0.15s ease-out;
-}
-
-.pm-option:hover {
-  color: var(--ink);
-}
-
-.pm-option:active {
-  transform: scale(0.95);
-}
-
-:root:not([data-pm]) [data-pm-option='npm'],
-:root[data-pm='npm'] [data-pm-option='npm'],
-:root[data-pm='pnpm'] [data-pm-option='pnpm'],
-:root[data-pm='yarn'] [data-pm-option='yarn'],
-:root[data-pm='bun'] [data-pm-option='bun'] {
-  background: var(--bg-sunk);
-  color: var(--ink);
-}
-
-:root:not([data-pm]) [data-pm-command]:not([data-pm-command='npm']),
-:root[data-pm='npm'] [data-pm-command]:not([data-pm-command='npm']),
-:root[data-pm='pnpm'] [data-pm-command]:not([data-pm-command='pnpm']),
-:root[data-pm='yarn'] [data-pm-command]:not([data-pm-command='yarn']),
-:root[data-pm='bun'] [data-pm-command]:not([data-pm-command='bun']) {
-  display: none;
-}
-
-/* The picker needs scripts. Without them, npm shows alone. */
-html:not(.js) .pm-picker {
-  display: none;
-}
-
-.install pre {
-  padding: 0.7rem 3rem 0.7rem 1rem;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  white-space: pre;
-}
-
-.install-prompt {
-  color: var(--ctf);
-  user-select: none;
-}
-
-.install .copy {
-  top: 50%;
-  translate: 0 -50%;
-}
-
-/*
- * An editable source. The textarea lies over the highlighted code with the
- * same metrics, and its own text is transparent, so you see the colors and
- * the caret together.
- */
-.code.live {
+.code-block.live {
   display: grid;
 }
 
-.code.live pre,
-.code.live textarea {
+.code-block.live pre,
+.code-block.live textarea {
   grid-area: 1 / 1;
   margin: 0;
-  padding: 1rem 3rem 1rem 1.15rem;
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  line-height: 1.7;
+  padding: 8px 28px 24px;
+  font: 400 12.8px/1.75 var(--font-mono);
   letter-spacing: 0;
   tab-size: 2;
   white-space: pre;
   overflow: hidden;
 }
 
-.code.live textarea {
+.code-block.live textarea {
   min-height: 100%;
   resize: none;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: transparent;
   color: transparent;
-  caret-color: var(--ctf);
+  caret-color: var(--accent-strong);
   outline: none;
   overflow-x: auto;
   cursor: text;
 }
 
-.code.live textarea::selection {
-  background: var(--ctf-wash);
+.code-block.live textarea::selection {
+  background: var(--accent-tint);
   color: transparent;
 }
 
-.code.live:has(textarea:focus-visible) {
-  box-shadow: 0 0 0 2px var(--ctf);
+.code-block.live:has(textarea:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
-.code.live:hover:not(:has(textarea:focus)) {
-  box-shadow: 0 0 0 1px var(--rule);
-}
-
-html:not(.js) .code.live textarea {
-  display: none;
-}
-
+html:not(.js) .code-block.live textarea,
 html:not(.js) .live-hint {
   display: none;
 }
@@ -401,37 +370,31 @@ html:not(.js) .live-hint {
 .pane-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font: 500 0.78rem var(--font-body);
-  color: var(--ink-soft);
-}
-
-.live-hint svg,
-.pane-action svg {
-  width: 0.85rem;
-  height: 0.85rem;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .pane-action {
-  min-height: 2rem;
-  padding: 0 0.6rem;
+  min-height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
+  border-radius: var(--radius-full);
+  background: none;
   cursor: pointer;
   transition:
-    color 0.15s ease-out,
-    background-color 0.15s ease-out,
-    transform 0.15s ease-out;
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    transform var(--duration-fast) var(--ease);
 }
 
 .pane-action:hover {
-  color: var(--ink);
-  background: var(--bg-sunk);
+  background: var(--surface-strong);
+  color: var(--text);
 }
 
 .pane-action:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .pane-action[hidden],
@@ -440,29 +403,43 @@ html:not(.js) .live-hint {
 }
 
 /* Output that no longer matches the source, while compiling or on an error. */
-.pane-out .code {
-  transition: opacity 0.2s ease-out;
+
+.pane-out .code-block {
+  transition: opacity var(--duration) var(--ease-out);
 }
 
-[data-pending] .pane-out .code {
+[data-pending] .pane-out .code-block {
   opacity: 0.6;
-  transition-delay: 0.2s;
+  transition-delay: var(--duration);
 }
 
-.pane-out .code[data-stale] {
+.pane-out .code-block[data-stale] {
   opacity: 0.45;
 }
 
 .live-problem {
-  margin: 0.5rem 0 0;
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--radius);
-  background: var(--ctf-wash);
-  color: var(--ctf);
-  font: 0.82rem/1.5 var(--font-mono);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 8px 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-row);
+  background: var(--danger-tint);
+  color: var(--danger);
+  font: 400 12px/1.6 var(--font-mono);
   white-space: pre-wrap;
 }
 
 .live-problem[hidden] {
   display: none;
+}
+
+@media (max-width: 48rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.install-slot {
+  display: contents;
 }

@@ -1,21 +1,17 @@
-/*
- * The REPL fills the window below the header, and the page itself does not
- * scroll. Each panel scrolls on its own, so a wheel over a panel never has to
- * choose between the panel and the page.
- */
+/* Playground: an app tile with a bar and two panes. The page itself does not scroll, and each
+   pane scrolls on its own, so a wheel over a pane never has to choose between pane and page. */
+
 .repl-page {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--header-h));
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0.75rem var(--gutter);
+  height: calc(100dvh - var(--header-height));
+  padding: 0 12px 12px;
 }
 
 #repl-root {
   display: flex;
-  flex-direction: column;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
 }
 
@@ -24,181 +20,195 @@ body:has(.repl-page) .site-footer {
 }
 
 .repl-boot {
+  flex: 1;
   margin: 0;
-  padding: 1.25rem;
-  background: var(--bg-raised);
-  border-radius: var(--radius);
-  font-size: 0.9rem;
-  line-height: 1.7;
+  padding: 24px 28px;
   overflow: auto;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  font-size: 12.8px;
+  line-height: 1.75;
+}
+
+.playground {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+}
+
+.playground-bar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.playground-bar .pills {
+  background: var(--surface);
+}
+
+.playground-bar .pill,
+.repl-tabs .pill {
+  min-height: 28px;
+  font-size: 14px;
+}
+
+.playground-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 400 12px var(--font-mono);
+}
+
+.playground-status[data-tone='danger'] {
+  color: var(--danger);
+}
+
+.repl-examples {
+  display: inline-block;
+}
+
+.repl-examples .field-input {
+  width: auto;
+  min-height: 36px;
+  padding: 0 40px 0 16px;
+  font-size: 14px;
+}
+
+.repl-examples > .icon {
+  right: 14px;
 }
 
 .repl-note {
-  margin: 0;
-  padding: 0.6rem 0.9rem;
-  border-left: 3px solid var(--number);
-  background: color-mix(in srgb, var(--number) 12%, transparent);
-  color: var(--ink);
-  font-size: 0.9rem;
-}
-
-/* Wide screens: the editor on the left, the output above the preview on the right. */
-.repl {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  grid-template-areas:
-    'bar bar'
-    'note note'
-    'tabs tabs'
-    'editor side';
-  gap: 0.75rem;
-}
-
-.repl-bar {
-  grid-area: bar;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 8px 8px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: var(--warning-tint);
 }
 
-.repl > .repl-note {
-  grid-area: note;
+.repl-note > .icon {
+  margin-top: 1px;
+  color: var(--warning);
 }
 
 .repl-tabs {
-  grid-area: tabs;
   display: none;
+  margin: 0 8px 8px;
+  background: var(--surface);
 }
 
-.repl-status {
-  margin-right: auto;
-  font: 500 0.8rem var(--font-mono);
-  color: var(--ink-soft);
+.playground-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  padding: 0 8px 8px;
 }
 
-.repl-status[data-state='error'] {
-  color: var(--ctf);
+.playground-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
-.repl-status[data-state='warning'] {
-  color: var(--number);
-}
-
-.switch {
-  display: inline-flex;
+.playground-pane-head {
+  display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 1.5rem;
-  font: 600 0.82rem var(--font-mono);
-  cursor: pointer;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 8px 0 18px;
 }
 
-.switch input {
-  appearance: none;
-  position: relative;
-  width: 2.6rem;
-  height: 1.5rem;
+.playground-pane-head .pills {
+  margin-left: -14px;
+  background: var(--bg-elevated);
+}
+
+.playground-pane-title {
   margin: 0;
-  border-radius: 999px;
-  background: var(--rule);
-  cursor: pointer;
-  transition: background 0.2s ease;
+  color: var(--muted);
+  font: 400 12px var(--font-mono);
 }
 
-.switch input::after {
-  content: '';
-  position: absolute;
-  top: 0.18rem;
-  left: 0.18rem;
-  width: 1.14rem;
-  height: 1.14rem;
-  border-radius: 50%;
-  background: var(--bg-raised);
-  box-shadow: 0 0 0 1px var(--ink-soft);
-  transition: translate 0.2s ease;
-}
-
-.switch input:checked {
-  background: var(--ctf);
-}
-
-.switch input:checked::after {
-  translate: 1.1rem 0;
-}
-
-.switch input:focus-visible {
-  outline: 2px solid var(--ctf);
-  outline-offset: 3px;
-}
-
-.repl-bar .button {
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-}
+/* The editor: the textarea lies over the highlighted code with the same metrics. */
 
 .repl-editor {
-  grid-area: editor;
   position: relative;
   display: grid;
-  min-height: 0;
-  background: var(--bg-raised);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  overflow: hidden;
 }
 
 .repl-editor pre,
 .repl-editor textarea {
+  position: relative;
   grid-area: 1 / 1;
   margin: 0;
-  padding: 1rem 1.15rem;
-  font-size: 0.88rem;
-  line-height: 1.7;
+  padding: 16px 20px;
+  overflow: auto;
+  font: 400 12.8px/1.75 var(--font-mono);
   letter-spacing: 0;
   tab-size: 2;
   white-space: pre;
-  overflow: auto;
 }
 
 .repl-editor pre {
+  z-index: 1;
   pointer-events: none;
-  color: var(--ink);
 }
 
 .repl-editor textarea {
+  z-index: 2;
   resize: none;
   border: 0;
   background: transparent;
   color: transparent;
-  caret-color: var(--ctf);
+  caret-color: var(--accent-strong);
   outline: none;
 }
 
-.repl-editor:focus-within {
-  box-shadow: 0 0 0 2px var(--ctf);
+.repl-editor textarea::selection {
+  background: var(--accent-tint);
+  color: transparent;
 }
 
-.repl-editor textarea::selection {
-  background: var(--ctf-wash);
-  color: transparent;
+.repl-editor:has(textarea:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
 
 /* A band behind the line of the compile error. */
 .err-bar {
   position: absolute;
-  z-index: 1;
-  left: 0;
+  z-index: 0;
   right: 0;
-  top: calc(1rem + (var(--err-line) - 1) * 0.88rem * 1.7);
-  height: calc(0.88rem * 1.7);
-  background: var(--ctf-wash);
-  border-left: 3px solid var(--ctf);
-  pointer-events: none;
+  left: 0;
+  top: calc(16px + (var(--err-line) - 1) * 22.4px);
   display: none;
+  height: 22.4px;
+  background: var(--danger-tint);
+  pointer-events: none;
 }
 
 .err-bar[data-visible] {
@@ -206,34 +216,35 @@ body:has(.repl-page) .site-footer {
 }
 
 .repl-side {
-  grid-area: side;
   display: grid;
   grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 12px;
   min-width: 0;
   min-height: 0;
 }
 
-.panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--bg-raised);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-/* The output panel shows one of its two bodies, picked by its own tabs. */
+/* The output pane shows one of its two bodies, picked by its own tabs. */
 .panel-body {
   display: none;
   flex: 1;
-  min-height: 0;
   flex-direction: column;
+  min-height: 0;
 }
 
-/* On a phone the tab bar picks the body instead, so this rule must not apply there. */
+.panel-body pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 20px 18px;
+  overflow: auto;
+  font-size: 12.8px;
+  line-height: 1.75;
+}
+
+.panel-body pre[data-stale] {
+  opacity: 0.45;
+}
+
 @media (min-width: 961px) {
   .repl[data-output='labels'] .panel-body[data-panel='labels'],
   .repl[data-output='solid'] .panel-body[data-panel='solid'] {
@@ -241,205 +252,81 @@ body:has(.repl-page) .site-footer {
   }
 }
 
-.panel-tabs {
-  flex: none;
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.3rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.panel-tabs button,
-.repl-tabs button {
-  min-height: 2rem;
-  padding: 0 0.75rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink-soft);
-  font: 600 0.78rem var(--font-mono);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.15s ease-out,
-    background-color 0.15s ease-out,
-    transform 0.15s ease-out;
-}
-
-.panel-tabs button:hover,
-.repl-tabs button:hover {
-  color: var(--ink);
-}
-
-.panel-tabs button:active,
-.repl-tabs button:active {
-  transform: scale(0.96);
-}
-
-.panel-tabs button[aria-selected='true'],
-.repl-tabs button[aria-selected='true'] {
-  background: var(--bg-sunk);
-  color: var(--ink);
-}
-
-.repl-examples {
-  min-height: 2.25rem;
-  padding: 0 2rem 0 0.8rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--bg-raised)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    no-repeat right 0.6rem center / 1rem;
-  color: var(--ink);
-  font: 600 0.85rem var(--font-body);
-  appearance: none;
-  cursor: pointer;
-}
-
-.repl-examples:hover {
-  border-color: var(--ink-soft);
-}
-
-.button.quiet {
-  border-color: transparent;
-}
-
-.panel-title {
-  flex: none;
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  margin: 0;
-  padding: 0.35rem 0.9rem;
-  border-bottom: 1px solid var(--rule);
-  font: 600 0.72rem var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.panel-title::before {
-  content: '';
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--ctf);
-}
-
-.panel[data-panel='solid'] .panel-title::before,
-.panel[data-panel='preview'] .panel-title::before {
-  background: var(--gen);
-}
-
-.panel pre {
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  padding: 0.8rem 1rem;
-  overflow: auto;
-  font-size: 0.82rem;
-  line-height: 1.65;
-}
-
 .frame-slot {
+  display: flex;
   flex: 1;
   min-height: 0;
-  display: flex;
+  padding: 0 8px 8px;
 }
 
 .frame-slot iframe {
   flex: 1;
   width: 100%;
   border: 0;
-  background: #fbf8f0;
-}
-
-.frame-slot[data-dark] iframe {
-  background: #1b1814;
+  border-radius: var(--radius-row);
+  background: var(--bg-elevated);
 }
 
 .problem {
-  margin: 0;
-  padding: 0.8rem 1rem;
-  color: var(--ctf);
-  font: 500 0.84rem / 1.6 var(--font-mono);
-  white-space: pre-wrap;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 8px 8px;
+  padding: 12px 16px;
   overflow: auto;
+  border-radius: var(--radius-row);
+  background: var(--danger-tint);
+  color: var(--danger);
+  font: 400 12px/1.6 var(--font-mono);
+  white-space: pre-wrap;
+}
+
+.problem > .icon {
+  margin-top: 2px;
 }
 
 .preview-stopped {
-  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  flex: 1;
+  gap: 8px 16px;
 }
 
 .preview-stopped p {
   margin: 0;
 }
 
-.preview-stopped .button {
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-}
-
-.panel[data-panel='preview']:has(.preview-stopped) .frame-slot {
+.panel-preview:has(.preview-stopped) .frame-slot {
   display: none;
 }
 
-.panel pre[data-stale] {
-  opacity: 0.45;
-}
-
-/* On a phone the panels are tabs, and one shows at a time. */
+/* On a phone the panes are tabs, and one shows at a time. */
 @media (max-width: 960px) {
-  .repl {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas:
-      'bar'
-      'note'
-      'tabs'
-      'main';
-  }
-
   .repl-tabs {
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: 999px;
-    background: var(--bg-sunk);
+    display: inline-flex;
+    max-width: calc(100% - 16px);
     overflow-x: auto;
   }
 
-  .repl-tabs button {
-    flex: 1;
-    border-radius: 999px;
-  }
-
-  .repl-tabs button[aria-selected='true'] {
-    background: var(--bg-raised);
-  }
-
-  .repl-editor,
-  .repl-side {
-    grid-area: main;
-  }
-
-  .repl-side {
+  .playground-panes {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
 
-  /* The output tabs move into the tab bar above. */
-  .panel-tabs {
-    display: none;
+  .repl-side {
+    display: contents;
   }
 
   .repl-editor,
-  .panel,
+  .panel-output,
+  .panel-preview,
   .panel-body {
+    display: none;
+  }
+
+  /* The output tabs move into the tab bar above. */
+  .panel-output .playground-pane-head {
     display: none;
   }
 
@@ -449,14 +336,15 @@ body:has(.repl-page) .site-footer {
 
   .repl[data-tab='labels'] .panel-output,
   .repl[data-tab='solid'] .panel-output,
-  .repl[data-tab='preview'] .panel[data-panel='preview'],
+  .repl[data-tab='preview'] .panel-preview,
   .repl[data-tab='labels'] .panel-body[data-panel='labels'],
   .repl[data-tab='solid'] .panel-body[data-panel='solid'] {
     display: flex;
   }
+}
 
-  .repl:not([data-tab='source']) .repl-editor,
-  .repl[data-tab='source'] .repl-side {
-    display: none;
+@media (max-width: 48rem) {
+  .playground-bar {
+    padding-left: 12px;
   }
 }

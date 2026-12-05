@@ -79,12 +79,24 @@ function classifyIdentifier(name: string): string {
   return '';
 }
 
+// Token names map onto the `tok-*` classes of the stylesheet. What you write
+// (`ctf`) and what the compiler generates (`gen`) also get a bold class.
+const CLASSES: Record<string, string> = {
+  comment: 'tok-c',
+  string: 'tok-s',
+  number: 'tok-n',
+  kw: 'tok-k',
+  tag: 'tok-t',
+  ctf: 'tok-f tok-ctf',
+  gen: 'tok-y tok-gen',
+};
+
 function wrap(className: string, text: string): string {
   const escaped = escapeHtml(text);
-  return className === '' ? escaped : `<span class="t-${className}">${escaped}</span>`;
+  return className === '' ? escaped : `<span class="${CLASSES[className]}">${escaped}</span>`;
 }
 
-/** Turns source text into HTML with `t-*` token classes. */
+/** Turns source text into HTML with `tok-*` token classes. */
 export function highlight(source: string): string {
   let html = '';
   let plainFrom = 0;

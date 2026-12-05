@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { DEFAULT_EXAMPLE } from '../lib/examples';
 import { highlight } from '../lib/highlight';
 
-// The REPL mounts in the browser, in `src/islands/repl.ts`. The server renders
+// The REPL mounts in the browser, in `src/islands/repl.tsx`. The server renders
 // the starting example, so the page shows code before the compilers load.
 export default function Repl(): JSX.Element {
   return (

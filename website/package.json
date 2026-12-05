@@ -7,18 +7,15 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "node scripts/serve.mjs",
+    "og": "node scripts/og.mjs",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
     "@solidjs/web": "2.0.0",
     "minisearch": "^7.2.0",
-    "solid-js": "2.0.0",
-    "terracotta": "2.0.0"
+    "solid-js": "2.0.0"
   },
   "devDependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/instrument-sans": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@oxc-parser/binding-wasm32-wasip1": "0.157.0",
     "@solidjs/compiler": "2.0.0",
     "@solidjs/compiler-wasm32-wasi": "2.0.0",

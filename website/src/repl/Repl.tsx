@@ -1,7 +1,9 @@
 import type { JSX } from '@solidjs/web';
+import { Icon } from '../components/Icon';
 import { DEFAULT_EXAMPLE, REPL_EXAMPLES } from '../lib/examples';
 import { escapeHtml, highlight } from '../lib/highlight';
 import { decodeState, encodeState } from '../lib/share';
+import { placeThumbs } from '../lib/ui';
 import { compileInWorker } from './compiler-client';
 import type { Compiled, Problem } from './compilers';
 import { createPreviewDocument } from './preview';
@@ -13,6 +15,11 @@ type Output = 'labels' | 'solid';
 const OUTPUTS: { id: Output; label: string }[] = [
   { id: 'labels', label: 'solid-labels' },
   { id: 'solid', label: 'Solid' },
+];
+
+const BUILDS: { id: boolean; label: string }[] = [
+  { id: false, label: 'prod' },
+  { id: true, label: 'dev' },
 ];
 
 const TABS: { id: Tab; label: string }[] = [
@@ -33,6 +40,18 @@ function formatProblem(problem: Problem): string {
   return `${where}${problem.message}`;
 }
 
+// The picks are the effect's inputs. The thumbs move after the markup follows them.
+function updateThumbs(_picks: unknown[]): void {
+  placeThumbs();
+}
+
+function getCopyLabel(state: 'idle' | 'done' | 'failed'): string {
+  if (state === 'done') {
+    return 'Link copied';
+  }
+  return state === 'failed' ? 'Copy failed' : 'Copy link';
+}
+
 function isDark(): boolean {
   const theme = document.documentElement.dataset.theme;
   return theme === undefined
@@ -44,14 +63,13 @@ export function Repl(): JSX.Element {
   const saved = decodeState(window.location.hash);
   let code = $signal<string>(saved?.code ?? DEFAULT_EXAMPLE);
   let dev = $signal<boolean>(saved?.dev ?? false);
-  let copied = $signal<boolean>(false);
+  let copied = $signal<'idle' | 'done' | 'failed'>('idle');
   // Phones show one panel at a time. Wide screens show the editor, one
   // output and the preview together.
   let tab = $signal<Tab>('source');
   let output = $signal<Output>('labels');
   // The code an example replaced, so loading one by mistake can be undone.
   let undo = $signal<string | undefined>();
-  let dark = $signal<boolean>(isDark());
 
   // The last good result stays on screen while the code has an error.
   let result = $signal<Compiled | undefined>();
@@ -207,7 +225,6 @@ export function Repl(): JSX.Element {
   // The preview follows the site theme.
   $effect(() => {
     function sync(): void {
-      dark = isDark();
       refs.frame?.contentWindow?.postMessage({ source: 'repl', dark: isDark() }, '*');
     }
     const observer = new MutationObserver(sync);
@@ -289,16 +306,22 @@ export function Repl(): JSX.Element {
     }
   }
 
+  // The button shows the result for 1.5 seconds. A second click restarts the timer.
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
   function copyLink(): void {
+    function show(outcome: 'done' | 'failed'): void {
+      copied = outcome;
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(() => {
+        copied = 'idle';
+      }, 1500);
+    }
     navigator.clipboard.writeText(window.location.href).then(
       () => {
-        copied = true;
-        setTimeout(() => {
-          copied = false;
-        }, 1600);
+        show('done');
       },
       () => {
-        copied = false;
+        show('failed');
       },
     );
   }
@@ -350,70 +373,127 @@ export function Repl(): JSX.Element {
     return (result?.unknown.length ?? 0) > 0 ? 'warning' : 'ready';
   }
   const status = $memo(getStatus());
+
+  // The ink thumbs of the pill groups slide to the new pick.
+  $effect(() => {
+    updateThumbs([tab, output, dev]);
+  });
   const editorHtml = $memo(getEditorHtml());
 
   return (
-    <div class="repl" data-tab={tab} data-output={output}>
-      <div class="repl-bar">
-        <span class="repl-status" data-state={status} role="status">
+    <div class="playground repl" data-tab={tab} data-output={output}>
+      <div class="playground-bar">
+        <span
+          class="playground-status"
+          data-tone={status === 'error' ? 'danger' : undefined}
+          role="status"
+        >
           <solid:switch>
-            <solid:match when={status === 'loading'}>Loading compilers</solid:match>
-            <solid:match when={status === 'error'}>Error in {problem?.stage}</solid:match>
+            <solid:match when={status === 'loading'}>
+              <Icon name="loader" class="spin" />
+              Loading compilers
+            </solid:match>
+            <solid:match when={status === 'error'}>
+              <Icon name="circle-alert" />
+              Error in {problem?.stage}
+            </solid:match>
             <solid:match when={status === 'warning'}>
+              <Icon name="triangle-alert" />
               Compiled with a warning in {result?.ms.toFixed(1)} ms
             </solid:match>
             <solid:match when={status === 'ready'}>
+              <Icon name="circle-check" />
               Compiled in {result?.ms.toFixed(1)} ms
             </solid:match>
           </solid:switch>
         </span>
-        <solid:show when={undo !== undefined}>
-          <button type="button" class="button quiet" onClick={undoExample}>
-            Undo
+        <div class="playground-bar-end">
+          <solid:show when={undo !== undefined}>
+            <button
+              type="button"
+              class="button"
+              data-variant="quiet"
+              data-size="sm"
+              onClick={undoExample}
+            >
+              <Icon name="undo-2" />
+              Undo
+            </button>
+          </solid:show>
+          <span class="select-native repl-examples">
+            <select class="field-input" aria-label="Load an example" onChange={loadExample}>
+              <option value="" selected>
+                Examples
+              </option>
+              <solid:for each={REPL_EXAMPLES}>
+                {(example: (typeof REPL_EXAMPLES)[number]) => (
+                  <option value={example.id}>{example.label}</option>
+                )}
+              </solid:for>
+            </select>
+            <Icon name="chevron-down" />
+          </span>
+          <div class="pills" data-thumb role="radiogroup" aria-label="Build">
+            <solid:for each={BUILDS}>
+              {(item: { id: boolean; label: string }) => (
+                <button
+                  type="button"
+                  class="pill"
+                  role="radio"
+                  aria-checked={dev === item.id ? 'true' : 'false'}
+                  onClick={() => {
+                    dev = item.id;
+                  }}
+                >
+                  {item.label}
+                </button>
+              )}
+            </solid:for>
+          </div>
+          <button
+            type="button"
+            class="button"
+            data-size="sm"
+            data-state={copied === 'idle' ? undefined : copied}
+            onClick={copyLink}
+          >
+            <span class="swap">
+              <Icon name="link" swap="off" />
+              <Icon name="check" swap="on" />
+              <Icon name="circle-x" swap="fail" />
+            </span>
+            {getCopyLabel(copied)}
           </button>
-        </solid:show>
-        <select class="repl-examples" aria-label="Load an example" onChange={loadExample}>
-          <option value="" selected>
-            Examples
-          </option>
-          <solid:for each={REPL_EXAMPLES}>
-            {(example: (typeof REPL_EXAMPLES)[number]) => (
-              <option value={example.id}>{example.label}</option>
-            )}
-          </solid:for>
-        </select>
-        <label class="switch">
-          <input
-            type="checkbox"
-            checked={dev}
-            onChange={(event) => {
-              dev = event.currentTarget.checked;
-            }}
-          />
-          dev
-        </label>
-        <button type="button" class="button" onClick={copyLink}>
-          {copied ? 'Link copied' : 'Copy link'}
-        </button>
+        </div>
       </div>
 
       <Show when={result?.unknown}>
         {(names) => (
           <Show when={names().length > 0}>
             <p class="repl-note" role="status">
-              {names().join(', ')} {names().length === 1 ? 'is' : 'are'} not{' '}
-              {names().length === 1 ? 'a compile-time function' : 'compile-time functions'}. The
-              call stays in the output as a plain call.
+              <Icon name="triangle-alert" class="icon-lg" />
+              <span>
+                {names().join(', ')} {names().length === 1 ? 'is' : 'are'} not{' '}
+                {names().length === 1 ? 'a compile-time function' : 'compile-time functions'}. The
+                call stays in the output as a plain call.
+              </span>
             </p>
           </Show>
         )}
       </Show>
 
-      <div class="repl-tabs" role="tablist" aria-label="Panels" onKeyDown={onTabKeyDown}>
+      <div
+        class="pills repl-tabs"
+        data-thumb
+        role="tablist"
+        aria-label="Panels"
+        onKeyDown={onTabKeyDown}
+      >
         <solid:for each={TABS}>
           {(item: { id: Tab; label: string }) => (
             <button
               type="button"
+              class="pill"
               role="tab"
               id={`repl-tab-${item.id}`}
               aria-selected={tab === item.id ? 'true' : 'false'}
@@ -428,101 +508,125 @@ export function Repl(): JSX.Element {
         </solid:for>
       </div>
 
-      <div class="repl-editor" data-panel="source" style={{ '--err-line': problem?.line ?? 0 }}>
+      <div class="playground-panes">
         <div
-          class="err-bar"
-          data-visible={problem?.line === undefined ? undefined : ''}
-          aria-hidden="true"
-        />
-        <pre
-          ref={(element: HTMLPreElement) => {
-            refs.highlighted = element;
-          }}
-          aria-hidden="true"
+          class="playground-pane repl-editor"
+          data-panel="source"
+          style={{ '--err-line': problem?.line ?? 0 }}
         >
-          <code innerHTML={`${editorHtml}\n`} />
-        </pre>
-        <textarea
-          value={code}
-          onInput={onInput}
-          onKeyDown={onKeyDown}
-          onScroll={syncScroll}
-          spellcheck={false}
-          autocapitalize="off"
-          autocomplete="off"
-          aria-label="Code"
-          aria-describedby={problem === undefined ? undefined : 'repl-problem'}
-        />
-      </div>
-
-      <div class="repl-side">
-        <section class="panel panel-output">
           <div
-            class="panel-tabs"
-            role="tablist"
-            aria-label="Compiled output"
-            onKeyDown={onOutputKeyDown}
+            class="err-bar"
+            data-visible={problem?.line === undefined ? undefined : ''}
+            aria-hidden="true"
+          />
+          <pre
+            ref={(element: HTMLPreElement) => {
+              refs.highlighted = element;
+            }}
+            aria-hidden="true"
           >
-            <solid:for each={OUTPUTS}>
-              {(item: { id: Output; label: string }) => (
-                <button
-                  type="button"
-                  role="tab"
-                  id={`repl-output-${item.id}`}
-                  aria-selected={output === item.id ? 'true' : 'false'}
-                  tabindex={output === item.id ? 0 : -1}
-                  onClick={() => {
-                    output = item.id;
-                  }}
-                >
-                  {item.label}
+            <code innerHTML={`${editorHtml}\n`} />
+          </pre>
+          <textarea
+            value={code}
+            onInput={onInput}
+            onKeyDown={onKeyDown}
+            onScroll={syncScroll}
+            spellcheck={false}
+            autocapitalize="off"
+            autocomplete="off"
+            aria-label="Code"
+            aria-describedby={problem === undefined ? undefined : 'repl-problem'}
+          />
+        </div>
+
+        <div class="repl-side">
+          <section class="playground-pane panel-output">
+            <div class="playground-pane-head">
+              <div
+                class="pills panel-tabs"
+                data-thumb
+                role="tablist"
+                aria-label="Compiled output"
+                onKeyDown={onOutputKeyDown}
+              >
+                <solid:for each={OUTPUTS}>
+                  {(item: { id: Output; label: string }) => (
+                    <button
+                      type="button"
+                      class="pill"
+                      role="tab"
+                      id={`repl-output-${item.id}`}
+                      aria-selected={output === item.id ? 'true' : 'false'}
+                      tabindex={output === item.id ? 0 : -1}
+                      onClick={() => {
+                        output = item.id;
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </solid:for>
+              </div>
+            </div>
+            <div class="panel-body" data-panel="labels" role="tabpanel" aria-label="solid-labels">
+              <Show
+                when={problem}
+                fallback={
+                  <pre>
+                    <code innerHTML={labelsHtml} />
+                  </pre>
+                }
+              >
+                {(current) => (
+                  <p class="problem" id="repl-problem" role="alert">
+                    <Icon name="circle-alert" />
+                    <span>{formatProblem(current())}</span>
+                  </p>
+                )}
+              </Show>
+            </div>
+            <div class="panel-body" data-panel="solid" role="tabpanel" aria-label="Solid">
+              <pre data-stale={problem === undefined ? undefined : ''}>
+                <code innerHTML={solidHtml} />
+              </pre>
+            </div>
+          </section>
+          <section
+            class="playground-pane panel-preview"
+            data-panel="preview"
+            aria-labelledby="repl-title-preview"
+          >
+            <div class="playground-pane-head">
+              <h2 class="playground-pane-title" id="repl-title-preview">
+                Preview
+              </h2>
+            </div>
+            <div
+              class="frame-slot"
+              ref={(element: HTMLDivElement) => {
+                refs.slot = element;
+              }}
+            />
+            <Show when={previewStopped}>
+              <div class="problem preview-stopped" role="alert">
+                <p>The preview stopped. Its code did not give control back.</p>
+                <button type="button" class="button" data-size="sm" onClick={restartPreview}>
+                  <Icon name="rotate-ccw" />
+                  Restart preview
                 </button>
-              )}
-            </solid:for>
-          </div>
-          <div class="panel-body" data-panel="labels" role="tabpanel" aria-label="solid-labels">
-            <Show
-              when={problem}
-              fallback={
-                <pre>
-                  <code innerHTML={labelsHtml} />
-                </pre>
-              }
-            >
-              {(current) => (
-                <p class="problem" id="repl-problem" role="alert">
-                  {formatProblem(current())}
+              </div>
+            </Show>
+            <Show when={previewError}>
+              {(message) => (
+                <p class="problem">
+                  <Icon name="circle-alert" />
+                  <span>{message()}</span>
                 </p>
               )}
             </Show>
-          </div>
-          <div class="panel-body" data-panel="solid" role="tabpanel" aria-label="Solid">
-            <pre data-stale={problem === undefined ? undefined : ''}>
-              <code innerHTML={solidHtml} />
-            </pre>
-          </div>
-        </section>
-        <section class="panel" data-panel="preview" aria-labelledby="repl-title-preview">
-          <h2 class="panel-title" id="repl-title-preview">
-            Preview
-          </h2>
-          <div
-            class="frame-slot"
-            data-dark={dark ? '' : undefined}
-            ref={(element: HTMLDivElement) => {
-              refs.slot = element;
-            }}
-          />
-          <Show when={previewStopped}>
-            <div class="problem preview-stopped" role="alert">
-              <p>The preview stopped. Its code did not give control back.</p>
-              <button type="button" class="button" onClick={restartPreview}>
-                Restart preview
-              </button>
-            </div>
-          </Show>
-          <Show when={previewError}>{(message) => <p class="problem">{message()}</p>}</Show>
-        </section>
+          </section>
+        </div>
       </div>
     </div>
   );
