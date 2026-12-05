@@ -7,7 +7,8 @@ import { replRuntime } from './plugins/repl-runtime.ts';
 import { searchIndex } from './plugins/search-index.ts';
 
 // The REPL needs a cross-origin isolated page: the Solid JSX compiler runs as
-// a wasm module on shared memory. Vercel sends the same headers for /repl.
+// a wasm module on shared memory. Cloudflare Pages sends the same headers for
+// /repl (see public/_headers).
 const isolation = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',

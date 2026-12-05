@@ -30,18 +30,14 @@ export const DOCS_HOME = '/docs/getting-started';
 
 export const REPO_URL = 'https://github.com/lxsmnsyc/solid-labels';
 
-// Link previews need absolute URLs. `SITE_URL` overrides the address, then
-// Vercel's URLs, then the production address.
+// Link previews and canonical links need absolute URLs. `SITE_URL` overrides
+// the production address, for a preview or another host.
+const DEFAULT_ORIGIN = 'https://solid-labels.pages.dev';
+
 export function getOrigin(): string {
-  const fromEnv =
-    typeof process === 'undefined'
-      ? undefined
-      : (process.env.SITE_URL ??
-        process.env.VERCEL_PROJECT_PRODUCTION_URL ??
-        process.env.VERCEL_BRANCH_URL ??
-        process.env.VERCEL_URL);
+  const fromEnv = typeof process === 'undefined' ? undefined : process.env.SITE_URL;
   if (fromEnv === undefined || fromEnv === '') {
-    return 'https://solid-labels.vercel.app';
+    return DEFAULT_ORIGIN;
   }
   return fromEnv.startsWith('http') ? fromEnv : `https://${fromEnv}`;
 }

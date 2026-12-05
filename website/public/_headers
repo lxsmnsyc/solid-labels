@@ -1,0 +1,13 @@
+# Cloudflare Pages headers. Keep in step with `isolation` in vite.config.ts
+# and scripts/serve.mjs.
+
+# The REPL runs the Solid JSX compiler as wasm on shared memory, which needs a
+# cross-origin isolated page.
+/repl
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+# Workers must carry the embedder policy of the page that starts them.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Embedder-Policy: require-corp
