@@ -34,17 +34,18 @@ pnpm add solid-labels
 - 🤝 JS and TS Friendly!
 
 > Labels (`signal: x = 0`) and comment pragmas (`/* @signal */`) were removed
-> in 1.0 — see the [migration guide](/docs/migration).
+> in 1.0 — see the [migration guide](https://solid-labels.pages.dev/docs/migration).
 
 ## Usage
 
-<!-- TODO: the links below are paths on the documentation website. Make them full URLs when the domain is known. -->
+The documentation lives at [solid-labels.pages.dev](https://solid-labels.pages.dev).
 
-- [Compile-Time Functions](/docs/ctf)
+- [Getting started](https://solid-labels.pages.dev/docs/getting-started)
+- [Compile-time functions](https://solid-labels.pages.dev/docs/ctf)
   [![Open in CodeSandbox](https://img.shields.io/badge/Open%20in-CodeSandbox-blue?style=flat-square&logo=codesandbox)](https://codesandbox.io/s/github/LXSMNSYC/solid-labels/tree/main/examples/ctf)
-- [Solid Namespace](/docs/namespace)
-- [Migration from 0.x](/docs/migration)
-- [REPL](/repl)
+- [The `solid:` namespace](https://solid-labels.pages.dev/docs/namespace)
+- [Migration from 0.x](https://solid-labels.pages.dev/docs/migration)
+- [REPL](https://solid-labels.pages.dev/repl)
 
 ### Typescript
 

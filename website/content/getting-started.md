@@ -28,17 +28,10 @@ import solidLabels from 'unplugin-solid-labels';
 export default defineConfig({
   plugins: [
     solidPlugin({}),
-    solidLabels.vite({
-      filter: {
-        include: 'src/**/*.{ts,js,tsx,jsx}',
-        exclude: 'node_modules/**/*.{ts,js,tsx,jsx}',
-      },
-    }),
+    solidLabels.vite(),
   ],
 });
 ```
-
-The `dev` option defaults to `false`. In a Vite dev server it follows the mode, and it adds `name` options to signals and memos.
 
 ## Rollup
 
@@ -121,6 +114,15 @@ console.log(count);
 Reads become `count()`. Writes become `setcount_1(...)`. Edit the source above to see the output change, or open the [REPL](/repl) for a whole component with a live preview.
 
 ## Options
+
+Every adapter (`vite`, `rollup`, `webpack`, `esbuild`, `bun`, `raw`) takes the same options.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `filter.include` | `'src/**/*.{jsx,tsx,ts,js,mjs,cjs}'` | Files to compile. A query on the module id, such as `?pick=`, is ignored. |
+| `filter.exclude` | `'node_modules/**/*.{jsx,tsx,ts,js,mjs,cjs}'` | Files to skip. |
+| `dev` | `false` | Adds `name` options to signals and memos. In Vite it is on in every mode except `production`. |
+| `disabled.ctf` | `{}` | Compile-time functions to leave as they are, by name. |
 
 Turn off single compile-time functions with `disabled`.
 

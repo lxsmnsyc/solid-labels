@@ -1,10 +1,12 @@
 # The `solid:` namespace
 
+Every `solid:` JSX element compiles to the Solid component of the same name, imported for you. Write `<solid:show>` instead of importing `Show`.
+
 `solid:` elements cannot infer generic types (the `item` of `<solid:for>`, the `when` value of `<solid:show>` and `<solid:match>`). Use the bare `<For>`, `<Show>` or `<Match>` when you need typed callbacks.
 
 ## `<solid:for>`
 
-Alias for [`<For>`](https://www.solidjs.com/docs/latest#%3Cfor%3E)
+Alias for `<For>`.
 
 ```ctf jsx
 <solid:for each={state.list} fallback={<div>Loading...</div>}>
@@ -26,7 +28,7 @@ Alias for `<Repeat>`, which renders a callback `count` times.
 
 ## `<solid:switch>` and `<solid:match>`
 
-Alias for [`<Switch>` and `<Match>`](https://www.solidjs.com/docs/latest#%3Cswitch%3E%2F%3Cmatch%3E)
+Alias for `<Switch>` and `<Match>`.
 
 ```ctf jsx
 <solid:switch fallback={<div>Not Found</div>}>
@@ -41,7 +43,7 @@ Alias for [`<Switch>` and `<Match>`](https://www.solidjs.com/docs/latest#%3Cswit
 
 ## `<solid:show>`
 
-Alias for [`<Show>`](https://www.solidjs.com/docs/latest#%3Cshow%3E)
+Alias for `<Show>`.
 
 ```ctf jsx
 <solid:show when={state.user} fallback={<div>Loading...</div>}>
@@ -87,7 +89,7 @@ Alias for `<Reveal>`, which replaces `<SuspenseList>`.
 
 ## `<solid:portal>`
 
-Alias for [`<Portal>`](https://www.solidjs.com/docs/latest#%3Cportal%3E)
+Alias for `<Portal>`.
 
 ```ctf jsx
 <solid:portal mount={document.getElementById('modal')}>
@@ -104,7 +106,7 @@ const App = () => {
   return (
     <html lang="en">
       <head>
-        <title>🔥 Solid SSR 🔥</title>
+        <title>Solid SSR</title>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="stylesheet" href="/styles.css" />

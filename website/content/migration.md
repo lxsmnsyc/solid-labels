@@ -59,7 +59,7 @@ CTF names now mirror Solid 2.0 keywords exactly (`onSettled` → `$settled`,
 | `$destructure`, `$component`, `$refSignal`, `$refMemo`, `$derefSignal`, `$derefMemo`, `$get`, `$set`, `$getter`, `$setter`, `$property`                                         | none                                                                                         | solid-labels core mechanics, unchanged surface                                                                                                                                            |
 | Components (`For`, `Show`, `Switch`, `Match`, `Repeat`, `Errored`, `Loading`, `Reveal`, `Portal`, `HydrationScript`, `Hydration`, `NoHydration`) and the `solid:` JSX namespace | auto-imports                                                                                 | DOM components come from `@solidjs/web`                                                                                                                                                   |
 
-## Decided (was undecided)
+## Effects and output
 
 ### `$effect` / `$renderEffect`: capture compilation
 
@@ -122,7 +122,7 @@ solidLabels.rollup({ ... });
 `disabled.label` and `disabled.pragma` are gone. Only `disabled.ctf` remains:
 
 ```js
-solidLabels({
+solidLabels.vite({
   disabled: {
     ctf: {
       $signal: true,
