@@ -621,7 +621,7 @@ All CTFs are declared globally, so no imports are needed.
 ### Disabling CTFs
 
 ```ts
-solidLabels({
+solidLabels.vite({
   disabled: {
     ctf: {
       $signal: true,

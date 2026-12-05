@@ -1,9 +1,11 @@
 import type { JSX } from '@solidjs/web';
 import site from '../../package.json';
-import { COPY_ICON, renderInstall, renderPair } from '../content/render';
+import { Icon } from '../components/Icon';
+import { compileExample, renderInstall, renderPair } from '../content/render';
 import { COMPARE_HAND, COMPARE_LABELS, DEFAULT_EXAMPLE, DEMOS } from '../lib/examples';
 import type { Demo } from '../lib/examples';
 import { highlight } from '../lib/highlight';
+import { getCopyMarkup } from '../lib/icons';
 import { encodeState } from '../lib/share';
 import { DOCS_HOME } from '../site';
 
@@ -25,55 +27,53 @@ function formatCount(value: number): string {
   return value.toLocaleString('en-US');
 }
 
-function CodeBlock(props: { code: string; class?: string }): JSX.Element {
+/** A code well with a copy button. */
+function CodeBlock(props: { code: string }): JSX.Element {
   return (
-    <div class={props.class === undefined ? 'code' : `code ${props.class}`}>
+    <div class="code-block">
       <pre tabindex="0">
         <code innerHTML={highlight(props.code)} />
       </pre>
-      <button type="button" class="copy" data-copy aria-label="Copy code" innerHTML={COPY_ICON} />
+      <button
+        type="button"
+        class="code-copy"
+        data-copy
+        aria-label="Copy"
+        innerHTML={getCopyMarkup()}
+      />
+    </div>
+  );
+}
+
+/** A short snippet in a well, already highlighted, with no copy button. */
+function Snippet(props: { html: string }): JSX.Element {
+  return (
+    <div class="code-block">
+      <pre tabindex="0">
+        <code innerHTML={props.html} />
+      </pre>
     </div>
   );
 }
 
 function Install(): JSX.Element {
-  // `display: contents` on the wrapper, so the group lays out as a flex child.
+  // `display: contents` on the wrapper, so the install box is a child of the copy column.
   return <div class="install-slot" innerHTML={renderInstall(INSTALL_ARGS)} />;
 }
 
-function ArrowIcon(): JSX.Element {
+function SectionHead(props: { title: string; lead?: string }): JSX.Element {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" class="button-icon">
-      <path
-        d="M5 12h14m-5-5 5 5-5 5"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
+    <div class="section-head">
+      <h2 class="row-title">{props.title}</h2>
+      <Show when={props.lead}>{(lead) => <p class="row-lead">{lead()}</p>}</Show>
+    </div>
   );
 }
 
-function ChevronIcon(): JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" class="faq-icon">
-      <path
-        d="m6 9 6 6 6-6"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  );
-}
-
-function DemoPanel(props: { demo: Demo }): JSX.Element {
-  // The same editable pair the docs use, compiled at build time.
-  return <div class="demo-panel" innerHTML={renderPair(props.demo.source, 'tsx')} />;
+interface Feature {
+  title: string;
+  text: string;
+  html: string;
 }
 
 const FAQ: { question: string; answer: string }[] = [
@@ -112,6 +112,41 @@ const FAQ: { question: string; answer: string }[] = [
   },
 ];
 
+// The rows of the comparison table. `win` marks the column that does better.
+const ROWS: { label: string; labels: string; hand: string; win: 'labels' | 'hand' | 'none' }[] = [
+  {
+    label: 'Read a signal',
+    labels: '<code>count</code>',
+    hand: '<code>count()</code>',
+    win: 'labels',
+  },
+  {
+    label: 'Write a signal',
+    labels: '<code>count += 1</code>',
+    hand: '<code>setCount((c) => c + 1)</code>',
+    win: 'labels',
+  },
+  {
+    label: 'Effect dependencies',
+    labels: 'Found by the compiler',
+    hand: 'Listed in a separate function',
+    win: 'labels',
+  },
+  { label: 'Imports', labels: 'Added by the compiler', hand: 'Written by you', win: 'labels' },
+  {
+    label: 'Reactive reads',
+    labels: 'Look like plain reads',
+    hand: 'Visible as calls',
+    win: 'hand',
+  },
+  {
+    label: 'Build step',
+    labels: 'Needs a bundler plugin',
+    hand: "Works with Solid's plugin alone",
+    win: 'hand',
+  },
+];
+
 export default function Home(): JSX.Element {
   const demos = DEMOS;
   const labels = measure(COMPARE_LABELS);
@@ -119,215 +154,202 @@ export default function Home(): JSX.Element {
   const saved = Math.round((1 - labels.chars / hand.chars) * 100);
   const replHref = `/repl#${encodeState({ code: DEFAULT_EXAMPLE, dev: false })}`;
 
+  // Each card shows the code behind its claim. The last one is real compiler output.
+  const features: Feature[] = [
+    {
+      title: 'Reads drop the parentheses',
+      text: 'Writes use =, += and ++. The compiler adds the setter.',
+      html: highlight('let count = $signal(0);\ncount += 1;\nconsole.log(count);'),
+    },
+    {
+      title: 'Effects list their own inputs',
+      text: 'The compiler finds every signal the callback reads.',
+      html: highlight(
+        `let query = $signal('');\n\n$effect(() => {\n  console.log(\`Searching \${query}\`);\n});`,
+      ),
+    },
+    {
+      title: 'Destructure props, stay reactive',
+      text: 'Defaults become live reads of props.',
+      html: highlight(
+        "const Greeting = $component(({ name, excited = false }) => (\n  <p>Hello, {name}{excited ? '!' : '.'}</p>\n));",
+      ),
+    },
+    {
+      title: 'Ships plain Solid',
+      text: 'No runtime. The output imports only from solid-js.',
+      html: highlight(compileExample('let count = $signal(0);\nconst double = $memo(count * 2);')),
+    },
+  ];
+
   return (
-    <>
+    <div class="page">
       <section class="hero">
         <div class="hero-copy">
-          <h1>
-            Write Solid signals as <em>plain variables</em>.
+          <h1 class="hero-title">
+            Write signals as <em>variables</em>
           </h1>
-          <p class="lead">
-            solid-labels is a compiler for Solid 2.0. You read and assign <code>$signal</code>{' '}
-            variables like any other. Your bundler receives the accessor and setter calls you would
-            have typed by hand.
+          <p class="hero-tagline">
+            solid-labels is a compiler for Solid 2.0. Read and assign <code>$signal</code> like any
+            variable, and your bundler gets the accessor and setter calls.
           </p>
           <div class="hero-actions">
-            <a class="button primary" href={DOCS_HOME}>
+            <a class="button" data-variant="primary" href={DOCS_HOME}>
               Get started
-              <ArrowIcon />
+              <Icon name="arrow-right" class="icon-arrow" />
             </a>
-            <Install />
+            <a class="button" href={replHref}>
+              Open the REPL
+            </a>
           </div>
+          <Install />
         </div>
 
         <div class="demo">
-          <div class="demo-tabs" role="radiogroup" aria-label="Example">
+          <div
+            class="pills demo-tabs needs-js"
+            data-thumb
+            data-demo-tabs
+            role="tablist"
+            aria-label="Example"
+          >
             <solid:for each={demos}>
               {(demo: Demo, index: () => number) => (
-                <>
-                  <input
-                    type="radio"
-                    name="demo"
-                    id={`demo-${demo.id}`}
-                    value={demo.id}
-                    checked={index() === 0}
-                  />
-                  <label for={`demo-${demo.id}`}>{demo.label}</label>
-                </>
+                <button
+                  type="button"
+                  class="pill"
+                  role="tab"
+                  id={`demo-tab-${demo.id}`}
+                  aria-controls={`demo-panel-${demo.id}`}
+                  aria-selected={index() === 0 ? 'true' : 'false'}
+                  tabindex={index() === 0 ? 0 : -1}
+                >
+                  {demo.label}
+                </button>
               )}
             </solid:for>
           </div>
-          <div class="demo-panels">
-            <solid:for each={demos}>{(demo: Demo) => <DemoPanel demo={demo} />}</solid:for>
-          </div>
+          <solid:for each={demos}>
+            {(demo: Demo, index: () => number) => (
+              <div
+                class="demo-panel"
+                id={`demo-panel-${demo.id}`}
+                role="tabpanel"
+                aria-labelledby={`demo-tab-${demo.id}`}
+                hidden={index() !== 0}
+                innerHTML={renderPair(demo.source, 'tsx')}
+              />
+            )}
+          </solid:for>
         </div>
       </section>
 
-      <section class="benefits">
-        <article class="benefit">
-          <h2>Type {saved}% less for the same component</h2>
-          <p class="benefit-proof">
-            The counter below takes {formatCount(labels.chars)} characters with solid-labels and{' '}
-            {formatCount(hand.chars)} by hand, not counting whitespace.
-          </p>
-          <p>
-            Reads drop the <code>()</code>. Writes use <code>=</code>, <code>+=</code> and{' '}
-            <code>++</code>. The compiler adds the imports.
-          </p>
-        </article>
-        <article class="benefit">
-          <h2>Effects list their own dependencies</h2>
-          <p class="benefit-proof">
-            Solid 2.0 splits an effect into a tracked step and a callback. <code>$effect</code>{' '}
-            writes both from one function.
-          </p>
-          <p>
-            The compiler finds every signal the callback reads and passes the values to it, as the
-            Effects example above shows.
-          </p>
-        </article>
-        <article class="benefit">
-          <h2>Destructure props and keep them reactive</h2>
-          <p class="benefit-proof">
-            <code>$component</code> turns <code>{'({ name, excited = false })'}</code> into live
-            reads of <code>props</code>, defaults included.
-          </p>
-          <p>Write components with the parameter style the rest of JavaScript uses.</p>
-        </article>
-        <article class="benefit">
-          <h2>Ship exactly what Solid ships</h2>
-          <p class="benefit-proof">
-            The package has no runtime. Every compile-time function is gone before your code reaches
-            the browser.
-          </p>
-          <p>
-            The output is plain Solid, so Solid's own docs, devtools and error messages apply to it.
-          </p>
-        </article>
-      </section>
-
-      <section class="compare">
-        <h2>The same counter, both ways</h2>
-        <div class="compare-grid">
-          <div class="pane">
-            <div class="pane-head">
-              <span class="pane-label compare-label-labels">With solid-labels</span>
-              <span class="compare-count">
-                {labels.lines} lines, {formatCount(labels.chars)} characters
-              </span>
-            </div>
-            <CodeBlock code={COMPARE_LABELS} />
+      <SectionHead
+        title={`${saved}% less to type`}
+        lead="The same counter and effect, counted in characters without whitespace."
+      />
+      <div class="compare">
+        <div class="pane" data-side="before">
+          <div class="pane-head">
+            <span class="pane-label">By hand</span>
+            <span class="chip">
+              {hand.lines} lines, {formatCount(hand.chars)} characters
+            </span>
           </div>
-          <div class="pane">
-            <div class="pane-head">
-              <span class="pane-label compare-label-hand">By hand</span>
-              <span class="compare-count">
-                {hand.lines} lines, {formatCount(hand.chars)} characters
-              </span>
-            </div>
-            <CodeBlock code={COMPARE_HAND} />
-          </div>
+          <CodeBlock code={COMPARE_HAND} />
         </div>
+        <div class="pane" data-side="after">
+          <div class="pane-head">
+            <span class="pane-label">With solid-labels</span>
+            <span class="chip">
+              {labels.lines} lines, {formatCount(labels.chars)} characters
+            </span>
+          </div>
+          <CodeBlock code={COMPARE_LABELS} />
+        </div>
+      </div>
+      <p class="note">
+        Hand-written code uses <code>solid-js@{SOLID_VERSION}</code>.
+      </p>
 
+      <SectionHead title="What the compiler writes for you" lead="Four jobs you stop doing." />
+      <ul class="features">
+        <solid:for each={features}>
+          {(feature: Feature) => (
+            <li class="tile feature">
+              <h3 class="feature-title">{feature.title}</h3>
+              <p class="feature-text">{feature.text}</p>
+              <Snippet html={feature.html} />
+            </li>
+          )}
+        </solid:for>
+      </ul>
+
+      <SectionHead
+        title="Against writing it by hand"
+        lead="Solid 2.0 either way. Your source differs."
+      />
+      <div class="tile">
         <div class="table-scroll">
-          <table class="compare-table">
+          <table class="table">
             <thead>
               <tr>
-                <th scope="col" />
+                <th scope="col">
+                  <span class="visually-hidden">Task</span>
+                </th>
                 <th scope="col">solid-labels</th>
                 <th scope="col">Solid by hand</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">Read a signal</th>
-                <td>
-                  <code>count</code>
-                </td>
-                <td>
-                  <code>count()</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Write a signal</th>
-                <td>
-                  <code>count += 1</code>
-                </td>
-                <td>
-                  <code>{'setCount((c) => c + 1)'}</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Effect dependencies</th>
-                <td>Found by the compiler</td>
-                <td>Listed in a separate function</td>
-              </tr>
-              <tr>
-                <th scope="row">Imports</th>
-                <td>Added by the compiler</td>
-                <td>Written by you</td>
-              </tr>
-              <tr>
-                <th scope="row">Runtime size</th>
-                <td>Same as Solid</td>
-                <td>Same as Solid</td>
-              </tr>
-              <tr>
-                <th scope="row">Build step</th>
-                <td>Needs a bundler plugin</td>
-                <td>Works with Solid's plugin alone</td>
-              </tr>
-              <tr>
-                <th scope="row">Reactive reads in the source</th>
-                <td>Look like plain reads</td>
-                <td>Visible as calls</td>
-              </tr>
+              <solid:for each={ROWS}>
+                {(row: (typeof ROWS)[number]) => (
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    <td data-best={row.win === 'labels' ? '' : undefined} innerHTML={row.labels} />
+                    <td data-best={row.win === 'hand' ? '' : undefined} innerHTML={row.hand} />
+                  </tr>
+                )}
+              </solid:for>
             </tbody>
           </table>
         </div>
-        <p class="compare-note">
-          Compared on <code>solid-js@{SOLID_VERSION}</code>. Characters exclude whitespace.
-        </p>
-      </section>
+      </div>
 
-      <section class="faq">
-        <h2>Questions</h2>
-        <div class="faq-list">
+      <SectionHead title="Questions" />
+      <div class="tile">
+        <div class="faq">
           <solid:for each={FAQ}>
             {(item: (typeof FAQ)[number]) => (
-              <details>
+              <details class="faq-item">
                 <summary>
+                  <Icon name="chevron-right" />
                   {item.question}
-                  <ChevronIcon />
                 </summary>
                 <p innerHTML={item.answer} />
               </details>
             )}
           </solid:for>
         </div>
-      </section>
+      </div>
 
-      <section class="closing">
-        <h2>Three steps to your first signal</h2>
-        <p class="closing-lead">
-          Install the packages, add the plugin to your bundler, and declare a <code>$signal</code>.
-        </p>
-        <div class="hero-actions">
-          <a class="button primary" href={DOCS_HOME}>
-            Get started
-            <ArrowIcon />
-          </a>
-          <Install />
+      <section class="cta">
+        <div class="cta-copy">
+          <h2 class="cta-title">
+            Write your first <em>$signal</em>
+          </h2>
+          <div class="hero-actions">
+            <a class="button" data-variant="primary" href={DOCS_HOME}>
+              Get started
+              <Icon name="arrow-right" class="icon-arrow" />
+            </a>
+            <a class="button" href="/docs/ctf">
+              Read the reference
+            </a>
+          </div>
         </div>
-        <p class="closing-links">
-          <a class="quiet-link" href={replHref}>
-            Try it in the REPL
-          </a>
-          <a class="quiet-link" href="/docs/ctf">
-            Read the reference
-          </a>
-        </p>
+        <Install />
       </section>
-    </>
+    </div>
   );
 }

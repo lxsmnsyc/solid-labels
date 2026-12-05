@@ -1,5 +1,6 @@
-// Serves dist/client the way Vercel does: clean URLs, the /repl isolation
-// headers and a 404 page. Used to check the build locally.
+// Serves dist/client the way Cloudflare Pages does: `/docs/ctf` from
+// `docs/ctf.html`, the /repl isolation headers from public/_headers and a
+// 404 page. Used to check the build locally.
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -22,7 +23,7 @@ const TYPES = {
 
 async function findFile(pathname) {
   const clean = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '');
-  for (const candidate of [clean, join(clean, 'index.html')]) {
+  for (const candidate of [clean, `${clean}.html`, join(clean, 'index.html')]) {
     const file = join(root, candidate);
     if (!file.startsWith(root)) {
       continue;

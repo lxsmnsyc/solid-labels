@@ -54,10 +54,11 @@ export function createPreviewDocument(code: string, dark: boolean): string {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${POLICY}">
 <style>
+  /* Banig bg-elevated and text. The iframe cannot read the page tokens. */
   :root { color-scheme: light; }
   :root[data-dark] { color-scheme: dark; }
-  body { margin: 0; padding: 1rem; font: 16px/1.5 system-ui, sans-serif; background: #fbf8f0; color: #1a1712; }
-  :root[data-dark] body { background: #1b1814; color: #efe9dc; }
+  body { margin: 0; padding: 1rem; font: 16px/1.5 system-ui, sans-serif; background: #ffffff; color: #121214; }
+  :root[data-dark] body { background: #161619; color: #f2f2f4; }
   button { font: inherit; padding: 0.4rem 0.9rem; }
 </style>
 <script type="importmap">${embed({ imports })}</script>

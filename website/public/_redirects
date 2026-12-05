@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects. Keep in step with src/redirects.json.
+/getting-started /docs/getting-started 301
+/ctf /docs/ctf 301
+/namespace /docs/namespace 301
+/migration /docs/migration 301
